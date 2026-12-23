@@ -7,7 +7,7 @@ A simulated two-link robot arm follows a planned path, such as a circle. A sudde
 - **Deep Koopman-MPC** learns a model of how the arm moves, then plans with it.
 - **PPO** (Proximal Policy Optimization) learns a control policy directly by trial and error.
 
-> **Status: in progress.** The project is at the design stage. Code and results will be added as they are completed.
+> **Status: in progress.** The arm simulator is ready. The controllers and results will be added as they are completed.
 
 ## Problem statement
 
@@ -64,12 +64,33 @@ Experiments will be repeated over several random seeds.
 
 ## Roadmap
 
-- [ ] Two-link arm simulator, reference path and disturbances
-- [ ] Baseline controller
+- [x] Two-link arm simulator
+- [ ] Reference path and baseline controller
+- [ ] Disturbances, error measurement and animation
 - [ ] Deep Koopman model
 - [ ] Koopman-MPC controller
 - [ ] PPO training
 - [ ] Comparison of tracking error and training samples
+
+## Getting started
+
+Install the packages and run the tests:
+
+```bash
+pip install -r requirements.txt
+python -m pytest
+```
+
+Move the arm:
+
+```python
+from kooparm import TwoLinkArm
+
+arm = TwoLinkArm()
+arm.reset()                     # hanging straight down, at rest
+state = arm.step([2.0, 0.5])    # shoulder and elbow torque (N m)
+print(state)                    # two joint angles, then two joint speeds
+```
 
 ## Planned tools
 

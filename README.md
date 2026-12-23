@@ -1,4 +1,6 @@
-# Robot-Arm Trajectory Recovery: Deep Koopman-MPC vs PPO
+# KoopArm
+
+**Robot-arm trajectory recovery: Deep Koopman-MPC vs PPO**
 
 A simulated two-link robot arm follows a planned path, such as a circle. A sudden push knocks it off. This project compares two ways of bringing it back:
 
@@ -72,9 +74,3 @@ Experiments will be repeated over several random seeds.
 ## Planned tools
 
 Python, PyTorch, Gymnasium, Stable-Baselines3, OSQP, NumPy, SciPy and Matplotlib.
-
-## Author
-
-**Kiran Gautham**, M.Tech Data Science, Amrita Vishwa Vidyapeetham
-
-Course project for Reinforcement Learning (Project 20).

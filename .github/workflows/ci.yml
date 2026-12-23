@@ -1,7 +1,11 @@
 name: CI
 
 on:
+  # Before a merge: this must pass before the pull request can go in.
   pull_request:
+    branches: [main]
+  # After a merge: check the code that is now on main.
+  push:
     branches: [main]
 
 permissions:
@@ -9,7 +13,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push replaces the old run on a pull request, but never on main.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # The branch rule on main requires a check with this exact name.
@@ -24,3 +29,4 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m pytest
+      - run: python -m examples.draw_circle

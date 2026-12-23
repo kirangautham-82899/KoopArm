@@ -7,7 +7,7 @@ A simulated two-link robot arm follows a planned path, such as a circle. A sudde
 - **Deep Koopman-MPC** learns a model of how the arm moves, then plans with it.
 - **PPO** (Proximal Policy Optimization) learns a control policy directly by trial and error.
 
-> **Status: in progress.** The arm simulator is ready. The controllers and results will be added as they are completed.
+> **Status: in progress.** The arm can follow a circle using a classical baseline controller. The push, the learned controllers and the results will be added as they are completed.
 
 ## Problem statement
 
@@ -51,7 +51,7 @@ PPO learns a policy that maps the arm state and the reference directly to torque
 
 ## Planned evaluation
 
-All controllers will face the same unseen pushes, under the same torque limits. A simple classical controller will serve as a baseline.
+All controllers will face the same unseen pushes, under the same torque limits. A classical computed-torque controller serves as a baseline. It is given the arm's exact physics, which the learned controllers are not, so it shows what is possible with perfect knowledge.
 
 | Measure | What it shows |
 |---|---|
@@ -65,7 +65,7 @@ Experiments will be repeated over several random seeds.
 ## Roadmap
 
 - [x] Two-link arm simulator
-- [ ] Reference path and baseline controller
+- [x] Reference path and baseline controller
 - [ ] Disturbances, error measurement and animation
 - [ ] Deep Koopman model
 - [ ] Koopman-MPC controller
@@ -81,7 +81,15 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-Move the arm:
+Make the arm draw a circle and save the picture below:
+
+```bash
+python -m examples.draw_circle
+```
+
+![The arm draws the planned circle, and its error drops quickly after starting from rest](docs/circle.png)
+
+Move the arm yourself:
 
 ```python
 from kooparm import TwoLinkArm

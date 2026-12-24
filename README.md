@@ -7,7 +7,9 @@ A simulated two-link robot arm follows a planned path, such as a circle. A sudde
 - **Deep Koopman-MPC** learns a model of how the arm moves, then plans with it.
 - **PPO** (Proximal Policy Optimization) learns a control policy directly by trial and error.
 
-> **Status: in progress.** The arm can follow a circle using a classical baseline controller. The push, the learned controllers and the results will be added as they are completed.
+> **Status: in progress.** The arm can follow a circle and recover from a push using a classical baseline controller. The learned controllers and the comparison will be added as they are completed.
+
+![The arm follows the circle, is pushed off, and returns to the moving target](docs/push_recovery.gif)
 
 ## Problem statement
 
@@ -55,18 +57,26 @@ All controllers will face the same unseen pushes, under the same torque limits. 
 
 | Measure | What it shows |
 |---|---|
-| RMSE after the push | Overall tracking accuracy |
-| Peak error | How far the arm drifts |
-| Recovery time | How quickly it returns to the path |
+| RMSE after the push | Typical error in the 2 s after the push begins |
+| Peak error | How far the arm is knocked away from its target |
+| Recovery time | Time from the push until the error stays below 10 mm |
 | Training samples | Simulator steps used, including Koopman data collection |
 
 Experiments will be repeated over several random seeds.
+
+### Baseline result
+
+Average over 50 random pushes of 5 to 15 N, each lasting 0.1 s:
+
+| Controller | RMSE | Peak error | Recovery time |
+|---|---|---|---|
+| Computed torque (knows the exact physics) | 25.5 mm | 86.1 mm | 0.51 s |
 
 ## Roadmap
 
 - [x] Two-link arm simulator
 - [x] Reference path and baseline controller
-- [ ] Disturbances, error measurement and animation
+- [x] Disturbances, error measurement and animation
 - [ ] Deep Koopman model
 - [ ] Koopman-MPC controller
 - [ ] PPO training
@@ -81,7 +91,13 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-Make the arm draw a circle and save the picture below:
+Push the arm and save the animation at the top of this page:
+
+```bash
+python -m examples.push_recovery
+```
+
+Make the arm draw a circle without a push:
 
 ```bash
 python -m examples.draw_circle

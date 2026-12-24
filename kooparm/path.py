@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from kooparm.arm import ArmParams
+from kooparm.arm import ArmParams, tip_jacobian
 
 
 @dataclass(frozen=True)
@@ -56,9 +56,9 @@ class CirclePath:
         acceleration = -self.radius * w**2 * direction
 
         q = self.inverse_kinematics(tip)
-        jacobian, bend = self._jacobian(q)
+        jacobian = tip_jacobian(self.params, q)
         dq = np.linalg.solve(jacobian, velocity)
-        ddq = np.linalg.solve(jacobian, acceleration - bend(dq))
+        ddq = np.linalg.solve(jacobian, acceleration - self._turning_acceleration(q, dq))
         return Reference(tip, q, dq, ddq)
 
     def inverse_kinematics(self, tip) -> np.ndarray:
@@ -70,17 +70,10 @@ class CirclePath:
         q1 = np.arctan2(y, x) - np.arctan2(l2 * np.sin(q2), l1 + l2 * cos_q2)
         return np.array([q1, q2])
 
-    def _jacobian(self, q):
-        """How joint speeds turn into tip speed, and the extra tip acceleration from turning."""
-        l1, l2 = self.params.l1, self.params.l2
-        s1, c1 = np.sin(q[0]), np.cos(q[0])
-        s12, c12 = np.sin(q[0] + q[1]), np.cos(q[0] + q[1])
-        jacobian = np.array([[-l1 * s1 - l2 * s12, -l2 * s12], [l1 * c1 + l2 * c12, l2 * c12]])
-
-        def bend(dq):
-            w1, w12 = dq[0], dq[0] + dq[1]
-            return -np.array(
-                [l1 * c1 * w1**2 + l2 * c12 * w12**2, l1 * s1 * w1**2 + l2 * s12 * w12**2]
-            )
-
-        return jacobian, bend
+    def _turning_acceleration(self, q, dq) -> np.ndarray:
+        """Tip acceleration caused by the joints turning, even at constant joint speed."""
+        a1, a12 = q[0], q[0] + q[1]
+        w1, w12 = dq[0], dq[0] + dq[1]
+        link1 = self.params.l1 * w1**2 * np.array([np.cos(a1), np.sin(a1)])
+        link2 = self.params.l2 * w12**2 * np.array([np.cos(a12), np.sin(a12)])
+        return -(link1 + link2)

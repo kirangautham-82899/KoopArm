@@ -104,7 +104,7 @@ Each method was trained 5 times at every point, and each trained controller was 
 
 - **Koopman-MPC needs far less data.** Its average error came within 1.5 times that of the exact-physics controller with 2,500 samples. PPO needed between 204,800 and 352,256.
 - **PPO is more reliable and slightly more accurate.** From 352,256 samples, it recovered from every push in all 5 trainings.
-- **Koopman-MPC sometimes fails on very hard pushes.** Before the experiment, a "good" result was defined as that error limit *and* recovering from every push. Koopman-MPC never fully met this. In the failure that was examined, the arm moved much faster than in any practice movement, so the model's predictions were probably wrong. More practice of the same kind did not solve this. Practising faster movements might.
+- **Koopman-MPC sometimes fails on very hard pushes.** Before the experiment, a "good" result was defined as that error limit *and* recovering from every push. Koopman-MPC never fully met this. Eight failures were examined. In six, the push left the arm moving faster than in any practice movement, and in the other two its speed was close to that limit. The model probably predicts poorly at such speeds, although the arm recovered from most of these fast pushes. More practice of the same kind did not solve this. Practising faster movements might.
 
 The 50,000-sample point was added after seeing the other results, to check whether more data would remove the failures.
 

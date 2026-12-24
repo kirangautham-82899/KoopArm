@@ -29,12 +29,13 @@ from kooparm import (
 )
 from kooparm.koopman import KoopmanModel
 from kooparm.mpc import KoopmanMPC
+from kooparm.ppo import PPOController
 from kooparm.push import NORMAL, STRONG
 
 ROOT = Path(__file__).parent.parent
-MODEL, PICTURE = ROOT / "models" / "koopman.pt", ROOT / "docs" / "comparison.png"
-NAMES = ["Exact physics", "Koopman-MPC"]
-COLORS = ["#257de0", "#f47230"]
+MODELS, PICTURE = ROOT / "models", ROOT / "docs" / "comparison.png"
+NAMES = ["Exact physics", "Koopman-MPC", "PPO"]
+COLORS = ["#257de0", "#f47230", "#00b894"]
 INK, MUTED, AXIS, GRID = "#191919", "#666666", "#c2c2c2", "#e7e7e7"
 SECONDS = 6.2
 SEED = 0  # the settings were tuned on pushes from seed 50, so these are new
@@ -46,7 +47,9 @@ def build(name):
     arm, path = TwoLinkArm(), CirclePath()
     if name == "Exact physics":
         return arm, path, ComputedTorqueController(arm)
-    return arm, path, KoopmanMPC(KoopmanModel.load(MODEL), arm, path)
+    if name == "PPO":
+        return arm, path, PPOController.load(MODELS / "ppo.npz", arm, path)
+    return arm, path, KoopmanMPC(KoopmanModel.load(MODELS / "koopman.pt"), arm, path)
 
 
 def test_pushes(job):

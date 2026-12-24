@@ -7,7 +7,7 @@ A simulated two-link robot arm follows a planned path, such as a circle. A sudde
 - **Deep Koopman-MPC** learns a model of how the arm moves, then plans with it.
 - **PPO** (Proximal Policy Optimization) learns a control policy directly by trial and error.
 
-> **Status: in progress.** Koopman-MPC can follow a circle and recover from pushes, as shown below. PPO and the final comparison will be added as they are completed.
+> **Status: in progress.** Koopman-MPC (shown below) and PPO can both follow a circle and recover from pushes. The final comparison of training samples will be added next.
 
 ![The arm follows the circle, is pushed off, and returns to the moving target](docs/push_recovery.gif)
 
@@ -61,7 +61,15 @@ At each step, Model Predictive Control uses the Koopman model to find the torque
 
 ### PPO
 
-PPO learns a policy that maps the arm state and the reference directly to torques. It is rewarded for staying close to the path.
+PPO learns a policy that maps the arm state and the reference directly to torques. It is rewarded for staying close to the path. It practises on many arms at once, each pushed at a random moment, and it sees the path up to 0.2 s ahead, as MPC does.
+
+PPO needs a lot of practice before it becomes useful. This is the RMSE after strong pushes during one training run:
+
+| Training samples | 32,768 | 106,496 | 204,800 | 507,904 | 1,007,616 | 2,007,040 |
+|---|---|---|---|---|---|---|
+| RMSE | 634.5 mm | 356.3 mm | 55.8 mm | 30.4 mm | 29.1 mm | 27.8 mm |
+
+These are the 8 pushes used for tuning, so the numbers are not directly comparable with the results below.
 
 ## Planned evaluation
 
@@ -84,12 +92,14 @@ Average over 50 random pushes of each strength, each lasting 0.1 s:
 |---|---|---|---|---|---|
 | 5 to 15 N | Exact physics | 2.8 mm | 14.0 mm | 0.09 s | 50/50 |
 | 5 to 15 N | **Koopman-MPC** | 2.9 mm | 12.2 mm | 0.06 s | 50/50 |
+| 5 to 15 N | **PPO** | 2.3 mm | 11.3 mm | 0.06 s | 50/50 |
 | 15 to 40 N | Exact physics | 38.1 mm | 158.2 mm | 0.25 s | 50/50 |
 | 15 to 40 N | **Koopman-MPC** | 46.8 mm | 174.0 mm | 0.26 s | 50/50 |
+| 15 to 40 N | **PPO** | 38.0 mm | 157.3 mm | 0.24 s | 50/50 |
 
-![Both controllers recover from the same push in a similar time](docs/comparison.png)
+![All three controllers recover from the same push in a similar time](docs/comparison.png)
 
-Koopman-MPC used 20,000 training samples. Both controllers were tuned on a separate set of pushes. The simulation has perfect sensors and no delays, so a real arm would need gentler settings.
+PPO is a little more accurate, but it used about 2,000,000 training samples, 100 times more than the 20,000 of Koopman-MPC. PPO also practised with pushes, while the Koopman model learned only from random movements. All controllers were tuned on a separate set of pushes. The simulation has perfect sensors and no delays, so a real arm would need gentler settings.
 
 ## Roadmap
 
@@ -98,7 +108,7 @@ Koopman-MPC used 20,000 training samples. Both controllers were tuned on a separ
 - [x] Disturbances, error measurement and animation
 - [x] Deep Koopman model
 - [x] Koopman-MPC controller
-- [ ] PPO training
+- [x] PPO training
 - [ ] Comparison of tracking error and training samples
 
 ## Getting started
@@ -128,6 +138,12 @@ Collect practice data and train the Koopman model (takes a few minutes). A train
 python -m examples.train_koopman
 ```
 
+Train PPO (takes several minutes). A trained one is already saved in `models/`:
+
+```bash
+python -m examples.train_ppo
+```
+
 Make the arm draw a circle without a push:
 
 ```bash
@@ -147,6 +163,6 @@ state = arm.step([2.0, 0.5])    # shoulder and elbow torque (N m)
 print(state)                    # two joint angles, then two joint speeds
 ```
 
-## Planned tools
+## Tools
 
 Python, PyTorch, Gymnasium, Stable-Baselines3, OSQP, NumPy, SciPy and Matplotlib.

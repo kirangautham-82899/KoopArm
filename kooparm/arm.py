@@ -12,7 +12,8 @@ State
     [q1, q2, dq1, dq2], in rad and rad/s
 
 Equation of motion
-    M(q) ddq + C(q, dq) dq + g(q) + friction * dq = torque
+    M(q) ddq + C(q, dq) dq + g(q) + friction * dq = torque + J(q)^T push
+    where push is an outside force on the arm tip.
 """
 
 from dataclasses import dataclass
@@ -31,6 +32,14 @@ class ArmParams:
     friction: float = 0.1  # viscous friction at each joint (N m s/rad)
     gravity: float = 9.81  # (m/s^2)
     max_torque: tuple[float, float] = (20.0, 10.0)  # shoulder, elbow (N m)
+
+
+def tip_jacobian(params: ArmParams, q) -> np.ndarray:
+    """J(q): turns joint speeds into tip speed. Its transpose turns a tip force into torques."""
+    s1, c1 = np.sin(q[0]), np.cos(q[0])
+    s12, c12 = np.sin(q[0] + q[1]), np.cos(q[0] + q[1])
+    l1, l2 = params.l1, params.l2
+    return np.array([[-l1 * s1 - l2 * s12, -l2 * s12], [l1 * c1 + l2 * c12, l2 * c12]])
 
 
 class TwoLinkArm:
@@ -56,17 +65,23 @@ class TwoLinkArm:
             raise ValueError("q and dq must each contain two values")
         return self.state.copy()
 
-    def step(self, torque) -> np.ndarray:
-        """Apply motor torques for one time step and return the new state."""
+    def step(self, torque, push=(0.0, 0.0)) -> np.ndarray:
+        """Apply motor torques for one time step and return the new state.
+
+        push: outside force (x, y) on the arm tip (N). Motor limits do not apply to it.
+        """
         torque = self.clip_torque(torque)
+        push = np.asarray(push, dtype=float)
+        if push.shape != (2,):
+            raise ValueError("push must contain two values: x and y force")
         h = self.dt / self.substeps
         x = self.state
         for _ in range(self.substeps):
             # Fourth-order Runge-Kutta: average four slope estimates per substep.
-            k1 = self.derivative(x, torque)
-            k2 = self.derivative(x + h / 2 * k1, torque)
-            k3 = self.derivative(x + h / 2 * k2, torque)
-            k4 = self.derivative(x + h * k3, torque)
+            k1 = self.derivative(x, torque, push)
+            k2 = self.derivative(x + h / 2 * k1, torque, push)
+            k3 = self.derivative(x + h / 2 * k2, torque, push)
+            k4 = self.derivative(x + h * k3, torque, push)
             x = x + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
         self.state = x
         return x.copy()
@@ -78,10 +93,11 @@ class TwoLinkArm:
             raise ValueError("torque must contain two values: shoulder and elbow")
         return np.clip(torque, -self.max_torque, self.max_torque)
 
-    def derivative(self, state, torque) -> np.ndarray:
+    def derivative(self, state, torque, push=(0.0, 0.0)) -> np.ndarray:
         """Rate of change of the state: joint speeds, then joint accelerations."""
         q, dq = state[:2], state[2:]
-        force = torque - self.coriolis(q, dq) - self.gravity_torque(q) - self.params.friction * dq
+        force = torque + tip_jacobian(self.params, q).T @ push
+        force = force - self.coriolis(q, dq) - self.gravity_torque(q) - self.params.friction * dq
         ddq = np.linalg.solve(self.mass_matrix(q), force)
         return np.concatenate([dq, ddq])
 

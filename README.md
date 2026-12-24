@@ -7,7 +7,7 @@ A simulated two-link robot arm follows a planned path, such as a circle. A sudde
 - **Deep Koopman-MPC** learns a model of how the arm moves, then plans with it.
 - **PPO** (Proximal Policy Optimization) learns a control policy directly by trial and error.
 
-> **Status: in progress.** The arm can follow a circle and recover from a push using a classical baseline controller, and a Deep Koopman model has learned to predict its motion. The learned controllers and the comparison will be added as they are completed.
+> **Status: in progress.** Koopman-MPC can follow a circle and recover from pushes, as shown below. PPO and the final comparison will be added as they are completed.
 
 ![The arm follows the circle, is pushed off, and returns to the moving target](docs/push_recovery.gif)
 
@@ -57,7 +57,7 @@ Each model was trained on the same 20,000 simulator steps (400 s of random pract
 
 ### Koopman-MPC
 
-At each step, Model Predictive Control uses the Koopman model to find the torques that best follow the path over a short horizon, within the torque limits. It applies the first torque, measures the arm again and repeats.
+At each step, Model Predictive Control uses the Koopman model to find the torques that best follow the path over a short horizon, within the torque limits. It applies the first torque, measures the arm again and repeats. It plans 10 steps (0.2 s) ahead, and solves each plan with OSQP in about 3 ms, well within the 20 ms time step.
 
 ### PPO
 
@@ -65,7 +65,7 @@ PPO learns a policy that maps the arm state and the reference directly to torque
 
 ## Planned evaluation
 
-All controllers will face the same unseen pushes, under the same torque limits. A classical computed-torque controller serves as a baseline. It is given the arm's exact physics, which the learned controllers are not, so it shows what is possible with perfect knowledge.
+All controllers will face the same unseen pushes, under the same torque limits. A classical computed-torque controller serves as a strong benchmark. It is given the arm's exact physics, which the learned controllers are not.
 
 | Measure | What it shows |
 |---|---|
@@ -76,13 +76,20 @@ All controllers will face the same unseen pushes, under the same torque limits. 
 
 Experiments will be repeated over several random seeds.
 
-### Baseline result
+### Results so far
 
-Average over 50 random pushes of 5 to 15 N, each lasting 0.1 s:
+Average over 50 random pushes of each strength, each lasting 0.1 s:
 
-| Controller | RMSE | Peak error | Recovery time |
-|---|---|---|---|
-| Computed torque (knows the exact physics) | 25.5 mm | 86.1 mm | 0.51 s |
+| Push | Controller | RMSE | Peak error | Recovery time | Recovered |
+|---|---|---|---|---|---|
+| 5 to 15 N | Exact physics | 2.8 mm | 14.0 mm | 0.09 s | 50/50 |
+| 5 to 15 N | **Koopman-MPC** | 2.9 mm | 12.2 mm | 0.06 s | 50/50 |
+| 15 to 40 N | Exact physics | 38.1 mm | 158.2 mm | 0.25 s | 50/50 |
+| 15 to 40 N | **Koopman-MPC** | 46.8 mm | 174.0 mm | 0.26 s | 50/50 |
+
+![Both controllers recover from the same push in a similar time](docs/comparison.png)
+
+Koopman-MPC used 20,000 training samples. Both controllers were tuned on a separate set of pushes. The simulation has perfect sensors and no delays, so a real arm would need gentler settings.
 
 ## Roadmap
 
@@ -90,7 +97,7 @@ Average over 50 random pushes of 5 to 15 N, each lasting 0.1 s:
 - [x] Reference path and baseline controller
 - [x] Disturbances, error measurement and animation
 - [x] Deep Koopman model
-- [ ] Koopman-MPC controller
+- [x] Koopman-MPC controller
 - [ ] PPO training
 - [ ] Comparison of tracking error and training samples
 
@@ -103,10 +110,16 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-Push the arm and save the animation at the top of this page:
+Push the arm, let Koopman-MPC bring it back, and save the animation at the top of this page:
 
 ```bash
 python -m examples.push_recovery
+```
+
+Compare the controllers on the same pushes (takes about a minute):
+
+```bash
+python -m examples.compare_controllers
 ```
 
 Collect practice data and train the Koopman model (takes a few minutes). A trained model is already saved in `models/`:

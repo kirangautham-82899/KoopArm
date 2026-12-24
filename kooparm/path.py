@@ -11,6 +11,7 @@ from kooparm.arm import ArmParams, tip_jacobian
 class Reference:
     """Where the arm should be at one moment."""
 
+    t: float  # the moment (s)
     tip: np.ndarray  # tip position (m)
     q: np.ndarray  # joint angles (rad)
     dq: np.ndarray  # joint speeds (rad/s)
@@ -59,7 +60,7 @@ class CirclePath:
         jacobian = tip_jacobian(self.params, q)
         dq = np.linalg.solve(jacobian, velocity)
         ddq = np.linalg.solve(jacobian, acceleration - self._turning_acceleration(q, dq))
-        return Reference(tip, q, dq, ddq)
+        return Reference(t, tip, q, dq, ddq)
 
     def inverse_kinematics(self, tip) -> np.ndarray:
         """Joint angles that put the tip at this point, with the elbow bent downwards."""

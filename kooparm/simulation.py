@@ -35,9 +35,10 @@ def run_episode(
 ) -> Episode:
     """Start on the path and follow it.
 
-    controller: any object with `torque(state, reference)`.
+    controller: any object with `reset()` and `torque(state, reference)`.
     start_moving: start at the speed of the path. If False, start at rest.
     """
+    controller.reset()
     steps = round(seconds / arm.dt)
     times = np.arange(steps + 1) * arm.dt
     references = [path.at(t) for t in times]

@@ -39,7 +39,8 @@ INK, MUTED, AXIS, GRID = "#191919", "#666666", "#c2c2c2", "#e7e7e7"
 def recoveries(arm, pushes=40, seed=999):
     """Pieces of real recoveries from pushes. None of this is used for training."""
     path, rng = CirclePath(), np.random.default_rng(seed)
-    controller = ComputedTorqueController(arm)
+    # A gentle controller, so that the arm really moves away and the test is not too easy.
+    controller = ComputedTorqueController(arm, kp=100, kd=20)
     states, torques = [], []
     for _ in range(pushes):
         push = random_push(rng, start=(0.2, 3.8))

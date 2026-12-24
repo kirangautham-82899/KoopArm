@@ -14,15 +14,21 @@ class ComputedTorqueController:
     given the true physics, which the learned controllers are not.
     """
 
-    def __init__(self, arm: TwoLinkArm, kp: float = 100.0, kd: float = 20.0):
+    def __init__(self, arm: TwoLinkArm, kp: float = 1600.0, kd: float = 80.0):
         """
         kp: how strongly to correct a position error.
         kd: how strongly to correct a speed error.
         kd = 2 * sqrt(kp) corrects quickly without overshooting.
+
+        The defaults were tuned on practice pushes: they are about the strongest that do
+        not make the torques jerky. Stronger ones (kp = 2500) shake the motors.
         """
         self.arm = arm
         self.kp = kp
         self.kd = kd
+
+    def reset(self) -> None:
+        """Nothing to forget: each decision uses only the current state."""
 
     def torque(self, state, reference: Reference) -> np.ndarray:
         q, dq = state[:2], state[2:]

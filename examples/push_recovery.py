@@ -1,5 +1,7 @@
 """Push the arm off the circle, then save a picture and an animation of its recovery.
 
+The arm is controlled by Koopman-MPC, using the trained model in models/.
+
 Run from the project folder:
     python -m examples.push_recovery
 """
@@ -15,17 +17,19 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 
 from kooparm import (
     CirclePath,
-    ComputedTorqueController,
     Push,
     TwoLinkArm,
     measure_recovery,
     run_episode,
 )
+from kooparm.koopman import KoopmanModel
+from kooparm.mpc import KoopmanMPC
 
-DOCS = Path(__file__).parent.parent / "docs"
+ROOT = Path(__file__).parent.parent
+DOCS, MODEL = ROOT / "docs", ROOT / "models" / "koopman.pt"
 BLUE, ORANGE = "#257de0", "#f47230"
 INK, MUTED, AXIS, GRID = "#191919", "#666666", "#c2c2c2", "#e7e7e7"
-PUSH = Push(start=2.0, duration=0.1, force=(0.0, -12.0))
+PUSH = Push(start=2.0, duration=0.1, force=(0.0, -20.0))
 TOLERANCE = 0.01  # the arm counts as "back" within 10 mm
 
 
@@ -102,7 +106,8 @@ def save_animation(arm, episode, result):
 
 if __name__ == "__main__":
     arm, path = TwoLinkArm(), CirclePath()
-    episode = run_episode(arm, ComputedTorqueController(arm), path, PUSH)
+    controller = KoopmanMPC(KoopmanModel.load(MODEL), arm, path)
+    episode = run_episode(arm, controller, path, PUSH)
     result = measure_recovery(episode, PUSH, tolerance=TOLERANCE)
     DOCS.mkdir(exist_ok=True)
     save_picture(episode, result)

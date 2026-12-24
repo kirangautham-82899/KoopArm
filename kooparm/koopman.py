@@ -83,13 +83,21 @@ class KoopmanModel(nn.Module):
         return self.lift((state - self.state_mean) / self.state_scale).double().numpy()
 
     @torch.no_grad()
-    def matrices(self, z) -> tuple[np.ndarray, np.ndarray]:
-        """A and B(z) for one z, with B accepting torques in N m."""
-        z = torch.as_tensor(z, dtype=torch.float32)
+    def rule(self) -> tuple[np.ndarray, np.ndarray]:
+        """A and T, where B(z) = T @ z. B accepts torques in N m.
+
+        A has shape (size, size) and T has shape (size, 2, size).
+        """
         A = torch.cat([self.A_learned, torch.eye(self.size)[-1:]])
-        B = (self.B_learned + self.B_change @ z) / self.torque_scale
-        B = torch.cat([B, torch.zeros(1, TORQUE_SIZE)])
-        return A.double().numpy(), B.double().numpy()
+        T = self.B_change.clone()
+        T[:, :, -1] += self.B_learned  # z ends in 1, so this adds the fixed part of B
+        T = torch.cat([T, torch.zeros(1, TORQUE_SIZE, self.size)])
+        return A.double().numpy(), (T / self.torque_scale[:, None]).double().numpy()
+
+    def matrices(self, z) -> tuple[np.ndarray, np.ndarray]:
+        """A and B(z) for one z."""
+        A, T = self.rule()
+        return A, T @ z
 
     def decode(self, z) -> np.ndarray:
         """The real state inside z."""

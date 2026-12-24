@@ -24,9 +24,12 @@ class Push:
         return np.array(self.force if active else (0.0, 0.0), dtype=float)
 
 
+NORMAL, STRONG = (5.0, 15.0), (15.0, 40.0)  # ranges of push strength (N)
+
+
 def random_push(
     rng: np.random.Generator,
-    strength: tuple[float, float] = (5.0, 15.0),
+    strength: tuple[float, float] = NORMAL,
     start: tuple[float, float] = (1.0, 5.0),
     duration: float = 0.1,
 ) -> Push:

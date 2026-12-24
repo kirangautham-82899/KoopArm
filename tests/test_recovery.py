@@ -49,7 +49,7 @@ def test_baseline_recovers_from_random_pushes():
     controller = ComputedTorqueController(arm)
     rng = np.random.default_rng(0)
     for _ in range(10):
-        push = random_push(rng, start=(0.5, 1.5))
+        push = random_push(rng, strength=(15, 40), start=(0.5, 1.5))
         episode = run_episode(arm, controller, path, push, seconds=4)
         result = measure_recovery(episode, push)
         assert result.peak > 0.01  # the push really did knock it off

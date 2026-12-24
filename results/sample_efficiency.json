@@ -1,0 +1,570 @@
+[
+ {
+  "method": "Exact physics",
+  "seed": 0,
+  "target": 0,
+  "samples": 0,
+  "rmse": 33.10209444755045,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 1,
+  "target": 1000,
+  "samples": 1000,
+  "rmse": 68.15371186628222,
+  "recovered": 57
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 2,
+  "target": 1000,
+  "samples": 1000,
+  "rmse": 127.57477735565598,
+  "recovered": 53
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 3,
+  "target": 1000,
+  "samples": 1000,
+  "rmse": 73.57981226643123,
+  "recovered": 57
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 4,
+  "target": 1000,
+  "samples": 1000,
+  "rmse": 64.19007630265669,
+  "recovered": 58
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 5,
+  "target": 1000,
+  "samples": 1000,
+  "rmse": 143.8772969097905,
+  "recovered": 52
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 1,
+  "target": 2500,
+  "samples": 2500,
+  "rmse": 56.51559720105714,
+  "recovered": 59
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 2,
+  "target": 2500,
+  "samples": 2500,
+  "rmse": 52.166001069277414,
+  "recovered": 59
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 3,
+  "target": 2500,
+  "samples": 2500,
+  "rmse": 34.876507268416034,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 4,
+  "target": 2500,
+  "samples": 2500,
+  "rmse": 60.31396847695458,
+  "recovered": 58
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 5,
+  "target": 2500,
+  "samples": 2500,
+  "rmse": 32.366839032536824,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 1,
+  "target": 5000,
+  "samples": 5000,
+  "rmse": 53.15944929038271,
+  "recovered": 59
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 2,
+  "target": 5000,
+  "samples": 5000,
+  "rmse": 40.81965589172942,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 3,
+  "target": 5000,
+  "samples": 5000,
+  "rmse": 33.17608286492009,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 4,
+  "target": 5000,
+  "samples": 5000,
+  "rmse": 46.44161737767516,
+  "recovered": 59
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 5,
+  "target": 5000,
+  "samples": 5000,
+  "rmse": 45.48791109978449,
+  "recovered": 59
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 1,
+  "target": 10000,
+  "samples": 10000,
+  "rmse": 37.635241338145306,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 2,
+  "target": 10000,
+  "samples": 10000,
+  "rmse": 35.49690339716986,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 3,
+  "target": 10000,
+  "samples": 10000,
+  "rmse": 69.41387753723765,
+  "recovered": 57
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 4,
+  "target": 10000,
+  "samples": 10000,
+  "rmse": 35.31464419885347,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 5,
+  "target": 10000,
+  "samples": 10000,
+  "rmse": 33.08471255500011,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 1,
+  "target": 20000,
+  "samples": 20000,
+  "rmse": 32.7023089815025,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 2,
+  "target": 20000,
+  "samples": 20000,
+  "rmse": 34.21261191541393,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 3,
+  "target": 20000,
+  "samples": 20000,
+  "rmse": 36.701231008432174,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 4,
+  "target": 20000,
+  "samples": 20000,
+  "rmse": 50.353973313795535,
+  "recovered": 59
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 5,
+  "target": 20000,
+  "samples": 20000,
+  "rmse": 34.28005885273287,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 1,
+  "target": 50000,
+  "samples": 50000,
+  "rmse": 61.67538154610723,
+  "recovered": 58
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 2,
+  "target": 50000,
+  "samples": 50000,
+  "rmse": 37.095947948255926,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 3,
+  "target": 50000,
+  "samples": 50000,
+  "rmse": 34.64209083735422,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 4,
+  "target": 50000,
+  "samples": 50000,
+  "rmse": 34.032126286754924,
+  "recovered": 60
+ },
+ {
+  "method": "Koopman-MPC",
+  "seed": 5,
+  "target": 50000,
+  "samples": 50000,
+  "rmse": 31.984417636001226,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 1,
+  "target": 2000000,
+  "samples": 32768,
+  "rmse": 606.6980465067963,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 2,
+  "target": 2000000,
+  "samples": 32768,
+  "rmse": 612.6748392313916,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 3,
+  "target": 2000000,
+  "samples": 32768,
+  "rmse": 597.5216127796305,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 4,
+  "target": 2000000,
+  "samples": 32768,
+  "rmse": 628.5322138869187,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 5,
+  "target": 2000000,
+  "samples": 32768,
+  "rmse": 596.6481002822178,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 1,
+  "target": 2000000,
+  "samples": 57344,
+  "rmse": 522.9449372563847,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 2,
+  "target": 2000000,
+  "samples": 57344,
+  "rmse": 516.3387509222644,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 3,
+  "target": 2000000,
+  "samples": 57344,
+  "rmse": 536.4825919894104,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 4,
+  "target": 2000000,
+  "samples": 57344,
+  "rmse": 731.8706957950434,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 5,
+  "target": 2000000,
+  "samples": 57344,
+  "rmse": 589.9129157154239,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 1,
+  "target": 2000000,
+  "samples": 106496,
+  "rmse": 287.16524637057313,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 2,
+  "target": 2000000,
+  "samples": 106496,
+  "rmse": 292.72627617317795,
+  "recovered": 0
+ },
+ {
+  "method": "PPO",
+  "seed": 3,
+  "target": 2000000,
+  "samples": 106496,
+  "rmse": 334.157089129808,
+  "recovered": 3
+ },
+ {
+  "method": "PPO",
+  "seed": 4,
+  "target": 2000000,
+  "samples": 106496,
+  "rmse": 457.85437507863963,
+  "recovered": 1
+ },
+ {
+  "method": "PPO",
+  "seed": 5,
+  "target": 2000000,
+  "samples": 106496,
+  "rmse": 265.44444761426695,
+  "recovered": 6
+ },
+ {
+  "method": "PPO",
+  "seed": 1,
+  "target": 2000000,
+  "samples": 204800,
+  "rmse": 63.243040470659956,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 2,
+  "target": 2000000,
+  "samples": 204800,
+  "rmse": 80.69905256660007,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 3,
+  "target": 2000000,
+  "samples": 204800,
+  "rmse": 72.36457213894981,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 4,
+  "target": 2000000,
+  "samples": 204800,
+  "rmse": 92.27037954735877,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 5,
+  "target": 2000000,
+  "samples": 204800,
+  "rmse": 69.2171645395043,
+  "recovered": 57
+ },
+ {
+  "method": "PPO",
+  "seed": 1,
+  "target": 2000000,
+  "samples": 352256,
+  "rmse": 36.13902801241635,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 2,
+  "target": 2000000,
+  "samples": 352256,
+  "rmse": 41.81150986012308,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 3,
+  "target": 2000000,
+  "samples": 352256,
+  "rmse": 41.02046639144933,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 4,
+  "target": 2000000,
+  "samples": 352256,
+  "rmse": 38.42989701738048,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 5,
+  "target": 2000000,
+  "samples": 352256,
+  "rmse": 36.4306203209292,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 1,
+  "target": 2000000,
+  "samples": 507904,
+  "rmse": 32.58938058356769,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 2,
+  "target": 2000000,
+  "samples": 507904,
+  "rmse": 34.0452740860363,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 3,
+  "target": 2000000,
+  "samples": 507904,
+  "rmse": 34.72631533844263,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 4,
+  "target": 2000000,
+  "samples": 507904,
+  "rmse": 34.35213393469965,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 5,
+  "target": 2000000,
+  "samples": 507904,
+  "rmse": 33.0765906425339,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 1,
+  "target": 2000000,
+  "samples": 1007616,
+  "rmse": 30.761687388891676,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 2,
+  "target": 2000000,
+  "samples": 1007616,
+  "rmse": 32.30935759925468,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 3,
+  "target": 2000000,
+  "samples": 1007616,
+  "rmse": 32.54921889377643,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 4,
+  "target": 2000000,
+  "samples": 1007616,
+  "rmse": 32.88657516482706,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 5,
+  "target": 2000000,
+  "samples": 1007616,
+  "rmse": 31.566925788861326,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 1,
+  "target": 2000000,
+  "samples": 2007040,
+  "rmse": 30.03002458308827,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 2,
+  "target": 2000000,
+  "samples": 2007040,
+  "rmse": 31.544929858416413,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 3,
+  "target": 2000000,
+  "samples": 2007040,
+  "rmse": 31.752263034988562,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 4,
+  "target": 2000000,
+  "samples": 2007040,
+  "rmse": 31.614180893046093,
+  "recovered": 60
+ },
+ {
+  "method": "PPO",
+  "seed": 5,
+  "target": 2000000,
+  "samples": 2007040,
+  "rmse": 30.734859317973587,
+  "recovered": 60
+ }
+]

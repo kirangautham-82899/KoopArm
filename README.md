@@ -7,7 +7,9 @@ A simulated two-link robot arm follows a planned path, such as a circle. A sudde
 - **Deep Koopman-MPC** learns a model of how the arm moves, then plans with it.
 - **PPO** (Proximal Policy Optimization) learns a control policy directly by trial and error.
 
-> **Status: in progress.** Koopman-MPC (shown below) and PPO can both follow a circle and recover from pushes. The final comparison of training samples will be added next.
+**Main result:** Koopman-MPC reached a low average error with about 100 times fewer training samples than PPO. PPO was more reliable: with enough training, it recovered from every push. [See the results.](#results)
+
+Below, Koopman-MPC brings the arm back after a push:
 
 ![The arm follows the circle, is pushed off, and returns to the moving target](docs/push_recovery.gif)
 
@@ -63,17 +65,9 @@ At each step, Model Predictive Control uses the Koopman model to find the torque
 
 PPO learns a policy that maps the arm state and the reference directly to torques. It is rewarded for staying close to the path. It practises on many arms at once, each pushed at a random moment, and it sees the path up to 0.2 s ahead, as MPC does.
 
-PPO needs a lot of practice before it becomes useful. This is the RMSE after strong pushes during one training run:
+## Evaluation
 
-| Training samples | 32,768 | 106,496 | 204,800 | 507,904 | 1,007,616 | 2,007,040 |
-|---|---|---|---|---|---|---|
-| RMSE | 634.5 mm | 356.3 mm | 55.8 mm | 30.4 mm | 29.1 mm | 27.8 mm |
-
-These are the 8 pushes used for tuning, so the numbers are not directly comparable with the results below.
-
-## Planned evaluation
-
-All controllers will face the same unseen pushes, under the same torque limits. A classical computed-torque controller serves as a strong benchmark. It is given the arm's exact physics, which the learned controllers are not.
+All controllers face the same unseen pushes, under the same torque limits. A classical computed-torque controller serves as a strong benchmark. It is given the arm's exact physics, which the learned controllers are not.
 
 | Measure | What it shows |
 |---|---|
@@ -82,11 +76,41 @@ All controllers will face the same unseen pushes, under the same torque limits. 
 | Recovery time | Time from the push until the error stays below 10 mm |
 | Training samples | Simulator steps used, including Koopman data collection |
 
-Experiments will be repeated over several random seeds.
+## Results
 
-### Results so far
+### Error against training samples
 
-Average over 50 random pushes of each strength, each lasting 0.1 s:
+Each method was trained 5 times at every point, and each trained controller was tested on the same 60 strong pushes (15 to 40 N).
+
+![Koopman-MPC reaches a low error with far fewer samples than PPO](docs/sample_efficiency.png)
+
+| Method | Training samples | Average RMSE | Best to worst | Recovered |
+|---|---|---|---|---|
+| Exact physics | none | 33.1 mm | | 60/60 |
+| **Koopman-MPC** | 1,000 | 95.5 mm | 64.2 to 143.9 mm | 277/300 |
+| **Koopman-MPC** | 2,500 | 47.2 mm | 32.4 to 60.3 mm | 296/300 |
+| **Koopman-MPC** | 5,000 | 43.8 mm | 33.2 to 53.2 mm | 297/300 |
+| **Koopman-MPC** | 10,000 | 42.2 mm | 33.1 to 69.4 mm | 297/300 |
+| **Koopman-MPC** | 20,000 | 37.7 mm | 32.7 to 50.4 mm | 299/300 |
+| **Koopman-MPC** | 50,000 | 39.9 mm | 32.0 to 61.7 mm | 298/300 |
+| **PPO** | 32,768 | 608.4 mm | 596.6 to 628.5 mm | 0/300 |
+| **PPO** | 106,496 | 327.5 mm | 265.4 to 457.9 mm | 10/300 |
+| **PPO** | 204,800 | 75.6 mm | 63.2 to 92.3 mm | 297/300 |
+| **PPO** | 352,256 | 38.8 mm | 36.1 to 41.8 mm | 300/300 |
+| **PPO** | 507,904 | 33.8 mm | 32.6 to 34.7 mm | 300/300 |
+| **PPO** | 2,007,040 | 31.1 mm | 30.0 to 31.8 mm | 300/300 |
+
+**What this shows**
+
+- **Koopman-MPC needs far less data.** Its average error came within 1.5 times that of the exact-physics controller with 2,500 samples. PPO needed between 204,800 and 352,256.
+- **PPO is more reliable and slightly more accurate.** From 352,256 samples, it recovered from every push in all 5 trainings.
+- **Koopman-MPC sometimes fails on very hard pushes.** Before the experiment, a "good" result was defined as that error limit *and* recovering from every push. Koopman-MPC never fully met this. In the failure that was examined, the arm moved much faster than in any practice movement, so the model's predictions were probably wrong. More practice of the same kind did not solve this. Practising faster movements might.
+
+The 50,000-sample point was added after seeing the other results, to check whether more data would remove the failures.
+
+### Comparison of the saved controllers
+
+One trained controller of each kind is saved in `models/`. Average over 50 random pushes of each strength, each lasting 0.1 s:
 
 | Push | Controller | RMSE | Peak error | Recovery time | Recovered |
 |---|---|---|---|---|---|
@@ -99,7 +123,7 @@ Average over 50 random pushes of each strength, each lasting 0.1 s:
 
 ![All three controllers recover from the same push in a similar time](docs/comparison.png)
 
-PPO is a little more accurate, but it used about 2,000,000 training samples, 100 times more than the 20,000 of Koopman-MPC. PPO also practised with pushes, while the Koopman model learned only from random movements. All controllers were tuned on a separate set of pushes. The simulation has perfect sensors and no delays, so a real arm would need gentler settings.
+Here Koopman-MPC used 20,000 training samples and PPO about 2,000,000. PPO also practised with pushes, while the Koopman model learned only from random movements. All controllers were tuned on a separate set of pushes. The simulation has perfect sensors and no delays, so a real arm would need gentler settings.
 
 ## Roadmap
 
@@ -109,7 +133,7 @@ PPO is a little more accurate, but it used about 2,000,000 training samples, 100
 - [x] Deep Koopman model
 - [x] Koopman-MPC controller
 - [x] PPO training
-- [ ] Comparison of tracking error and training samples
+- [x] Comparison of tracking error and training samples
 
 ## Getting started
 
@@ -130,6 +154,12 @@ Compare the controllers on the same pushes (takes about a minute):
 
 ```bash
 python -m examples.compare_controllers
+```
+
+Repeat the full experiment (about 30 minutes), or add `--plot` to only redraw the graph from the saved results:
+
+```bash
+python -m examples.sample_efficiency
 ```
 
 Collect practice data and train the Koopman model (takes a few minutes). A trained model is already saved in `models/`:

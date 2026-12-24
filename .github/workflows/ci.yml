@@ -34,3 +34,4 @@ jobs:
       - run: python -m examples.draw_circle
       - run: python -m examples.push_recovery
       - run: python -m examples.compare_controllers 6
+      - run: python -m examples.sample_efficiency --plot

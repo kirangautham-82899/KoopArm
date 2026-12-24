@@ -2,6 +2,7 @@
 
 from kooparm.arm import ArmParams, TwoLinkArm
 from kooparm.controllers import ComputedTorqueController
+from kooparm.data import PracticeData, collect_practice
 from kooparm.metrics import Recovery, measure_recovery
 from kooparm.path import CirclePath, Reference
 from kooparm.push import Push, random_push
@@ -12,10 +13,12 @@ __all__ = [
     "CirclePath",
     "ComputedTorqueController",
     "Episode",
+    "PracticeData",
     "Push",
     "Recovery",
     "Reference",
     "TwoLinkArm",
+    "collect_practice",
     "measure_recovery",
     "random_push",
     "run_episode",

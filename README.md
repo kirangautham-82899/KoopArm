@@ -7,7 +7,7 @@ A simulated two-link robot arm follows a planned path, such as a circle. A sudde
 - **Deep Koopman-MPC** learns a model of how the arm moves, then plans with it.
 - **PPO** (Proximal Policy Optimization) learns a control policy directly by trial and error.
 
-> **Status: in progress.** The arm can follow a circle and recover from a push using a classical baseline controller. The learned controllers and the comparison will be added as they are completed.
+> **Status: in progress.** The arm can follow a circle and recover from a push using a classical baseline controller, and a Deep Koopman model has learned to predict its motion. The learned controllers and the comparison will be added as they are completed.
 
 ![The arm follows the circle, is pushed off, and returns to the moving target](docs/push_recovery.gif)
 
@@ -37,15 +37,27 @@ The reference path moves with time. After a push, the arm must catch up with whe
 
 ### Deep Koopman model
 
-A neural network encoder $\phi$ lifts the arm state $x$ into a space where the dynamics are approximately linear:
+A neural network encoder $\phi$ lifts the arm state $x$ into a longer list of numbers $z$ that changes in an almost linear way:
 
-$$z_t = \phi(x_t), \qquad z_{t+1} \approx A z_t + B u_t$$
+$$z_t = \phi(x_t), \qquad z_{t+1} \approx A z_t + B(z_t)\, u_t$$
 
 Here $x$ holds the joint angles and velocities, and $u$ holds the two joint torques.
 
+The matrix $B$ depends on $z$ because the same torque moves the arm differently in each pose. This is called a *bilinear* Koopman model. With a fixed $B$, the predictions were much worse:
+
+| Error in predicted tip position | 0.02 s ahead | 0.1 s ahead | 0.2 s ahead | 0.4 s ahead |
+|---|---|---|---|---|
+| Plain linear model | 6.6 mm | 31.7 mm | 74.4 mm | 179.4 mm |
+| Koopman, fixed $B$ | 8.3 mm | 22.3 mm | 38.7 mm | 106.0 mm |
+| **Koopman, pose-dependent $B$** | **1.3 mm** | **3.6 mm** | **6.6 mm** | **16.4 mm** |
+
+![The pose-dependent Koopman model has the lowest prediction error](docs/koopman_prediction.png)
+
+Each model was trained on the same 20,000 simulator steps (400 s of random practice movements). The errors were measured on recoveries from pushes that were not used for training.
+
 ### Koopman-MPC
 
-At each step, Model Predictive Control uses the linear model to find the torques that best follow the path over a short horizon, within the torque limits. It applies the first torque, measures the arm again and repeats.
+At each step, Model Predictive Control uses the Koopman model to find the torques that best follow the path over a short horizon, within the torque limits. It applies the first torque, measures the arm again and repeats.
 
 ### PPO
 
@@ -77,7 +89,7 @@ Average over 50 random pushes of 5 to 15 N, each lasting 0.1 s:
 - [x] Two-link arm simulator
 - [x] Reference path and baseline controller
 - [x] Disturbances, error measurement and animation
-- [ ] Deep Koopman model
+- [x] Deep Koopman model
 - [ ] Koopman-MPC controller
 - [ ] PPO training
 - [ ] Comparison of tracking error and training samples
@@ -95,6 +107,12 @@ Push the arm and save the animation at the top of this page:
 
 ```bash
 python -m examples.push_recovery
+```
+
+Collect practice data and train the Koopman model (takes a few minutes). A trained model is already saved in `models/`:
+
+```bash
+python -m examples.train_koopman
 ```
 
 Make the arm draw a circle without a push:

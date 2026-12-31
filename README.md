@@ -7,7 +7,7 @@ A simulated two-link robot arm follows a planned path, such as a circle. A sudde
 - **Deep Koopman-MPC** learns a model of how the arm moves, then plans with it.
 - **PPO** (Proximal Policy Optimization) learns a control policy directly by trial and error.
 
-**Main result:** Koopman-MPC reached a low average error with about 100 times fewer training samples than PPO. PPO was more reliable: with enough training, it recovered from every push. [See the results.](#results)
+**Main result:** Koopman-MPC gave a good result with 5,000 training samples, and PPO needed 352,256, about 70 times more. With enough training, PPO was slightly more accurate and more reliable. [See the results.](#results)
 
 Below, Koopman-MPC brings the arm back after a push:
 
@@ -87,26 +87,34 @@ Each method was trained 5 times at every point, and each trained controller was 
 | Method | Training samples | Average RMSE | Best to worst | Recovered |
 |---|---|---|---|---|
 | Exact physics | none | 33.1 mm | | 60/60 |
-| **Koopman-MPC** | 1,000 | 95.5 mm | 64.2 to 143.9 mm | 277/300 |
-| **Koopman-MPC** | 2,500 | 47.2 mm | 32.4 to 60.3 mm | 296/300 |
-| **Koopman-MPC** | 5,000 | 43.8 mm | 33.2 to 53.2 mm | 297/300 |
-| **Koopman-MPC** | 10,000 | 42.2 mm | 33.1 to 69.4 mm | 297/300 |
-| **Koopman-MPC** | 20,000 | 37.7 mm | 32.7 to 50.4 mm | 299/300 |
-| **Koopman-MPC** | 50,000 | 39.9 mm | 32.0 to 61.7 mm | 298/300 |
-| **PPO** | 32,768 | 608.4 mm | 596.6 to 628.5 mm | 0/300 |
-| **PPO** | 106,496 | 327.5 mm | 265.4 to 457.9 mm | 10/300 |
-| **PPO** | 204,800 | 75.6 mm | 63.2 to 92.3 mm | 297/300 |
-| **PPO** | 352,256 | 38.8 mm | 36.1 to 41.8 mm | 300/300 |
-| **PPO** | 507,904 | 33.8 mm | 32.6 to 34.7 mm | 300/300 |
-| **PPO** | 2,007,040 | 31.1 mm | 30.0 to 31.8 mm | 300/300 |
+| **Koopman-MPC** | 1,000 | 78.5 mm | 48.5 to 127.7 mm | 289/300 |
+| **Koopman-MPC** | 2,500 | 42.3 mm | 32.4 to 51.1 mm | 299/300 |
+| **Koopman-MPC** | 5,000 | 39.3 mm | 33.2 to 48.9 mm | 300/300 |
+| **Koopman-MPC** | 10,000 | 39.2 mm | 33.1 to 54.5 mm | 300/300 |
+| **Koopman-MPC** | 20,000 | 36.6 mm | 32.7 to 45.0 mm | 300/300 |
+| **Koopman-MPC** | 50,000 | 38.4 mm | 32.0 to 54.1 mm | 299/300 |
+| **PPO** | 32,768 | 602.3 mm | 578.0 to 626.3 mm | 0/300 |
+| **PPO** | 57,344 | 563.9 mm | 531.8 to 590.9 mm | 0/300 |
+| **PPO** | 106,496 | 295.4 mm | 181.4 to 418.3 mm | 11/300 |
+| **PPO** | 204,800 | 87.9 mm | 63.6 to 115.7 mm | 298/300 |
+| **PPO** | 352,256 | 40.5 mm | 36.7 to 44.8 mm | 300/300 |
+| **PPO** | 507,904 | 33.2 mm | 31.8 to 35.6 mm | 300/300 |
+| **PPO** | 1,007,616 | 31.6 mm | 30.5 to 34.1 mm | 300/300 |
+| **PPO** | 2,007,040 | 30.4 mm | 30.0 to 30.9 mm | 300/300 |
+
+A result counts as "good" if the arm recovers from every push and the average RMSE is at most 1.5 times that of the exact-physics controller (49.7 mm). This rule was fixed before the experiment.
 
 **What this shows**
 
-- **Koopman-MPC needs far less data.** Its average error came within 1.5 times that of the exact-physics controller with 2,500 samples. PPO needed between 204,800 and 352,256.
-- **PPO is more reliable and slightly more accurate.** From 352,256 samples, it recovered from every push in all 5 trainings.
-- **Koopman-MPC sometimes fails on very hard pushes.** Before the experiment, a "good" result was defined as that error limit *and* recovering from every push. Koopman-MPC never fully met this. Eight failures were examined. In six, the push left the arm moving faster than in any practice movement, and in the other two its speed was close to that limit. The model probably predicts poorly at such speeds, although the arm recovered from most of these fast pushes. More practice of the same kind did not solve this. Practising faster movements might.
+- **Koopman-MPC needs far less data.** It first gave a good result with 5,000 samples. PPO first did so with 352,256, about 70 times more.
+- **PPO is slightly more accurate after a lot of practice.** It reached 30.4 mm with about 2,000,000 samples. The best average for Koopman-MPC was 36.6 mm, with 20,000.
+- **PPO is more reliable.** From 352,256 samples, it recovered from every push in all 5 trainings. Koopman-MPC did so at 5,000, 10,000 and 20,000 samples, but missed 1 of 300 at 50,000.
 
-The 50,000-sample point was added after seeing the other results, to check whether more data would remove the failures.
+**Notes**
+
+- An earlier version of this experiment treated an arm that had spun a full turn as if it were far from its target. This made Koopman-MPC and PPO try to unwind the turn. The problem was found by studying the failures on these same pushes. It was fixed for all controllers, and the whole experiment was repeated.
+- The 50,000-sample point was added after seeing the first results, to check whether more data would help.
+- Training again gives slightly different numbers, because the result depends on the package versions and the number of processor threads.
 
 ### Comparison of the saved controllers
 
@@ -116,10 +124,10 @@ One trained controller of each kind is saved in `models/`. Average over 50 rando
 |---|---|---|---|---|---|
 | 5 to 15 N | Exact physics | 2.8 mm | 14.0 mm | 0.09 s | 50/50 |
 | 5 to 15 N | **Koopman-MPC** | 2.9 mm | 12.2 mm | 0.06 s | 50/50 |
-| 5 to 15 N | **PPO** | 2.3 mm | 11.3 mm | 0.06 s | 50/50 |
+| 5 to 15 N | **PPO** | 2.2 mm | 10.8 mm | 0.05 s | 50/50 |
 | 15 to 40 N | Exact physics | 38.1 mm | 158.2 mm | 0.25 s | 50/50 |
 | 15 to 40 N | **Koopman-MPC** | 46.8 mm | 174.0 mm | 0.26 s | 50/50 |
-| 15 to 40 N | **PPO** | 38.0 mm | 157.3 mm | 0.24 s | 50/50 |
+| 15 to 40 N | **PPO** | 36.5 mm | 154.4 mm | 0.23 s | 50/50 |
 
 ![All three controllers recover from the same push in a similar time](docs/comparison.png)
 
@@ -136,6 +144,8 @@ Here Koopman-MPC used 20,000 training samples and PPO about 2,000,000. PPO also 
 - [x] Comparison of tracking error and training samples
 
 ## Getting started
+
+You need Python 3.10 or newer. The project is tested with Python 3.11.
 
 Install the packages and run the tests:
 

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from kooparm.arm import TwoLinkArm
+from kooparm.arm import TwoLinkArm, nearest_turn
 from kooparm.path import Reference
 
 
@@ -32,8 +32,7 @@ class ComputedTorqueController:
 
     def torque(self, state, reference: Reference) -> np.ndarray:
         q, dq = state[:2], state[2:]
-        # Wrap the angle error so that the arm always turns the short way round.
-        error = (reference.q - q + np.pi) % (2 * np.pi) - np.pi
+        error = reference.q - nearest_turn(q, reference.q)
         ddq = reference.ddq + self.kp * error + self.kd * (reference.dq - dq)
         arm = self.arm
         torque = (

@@ -10,7 +10,7 @@ import numpy as np
 import osqp
 from scipy import sparse
 
-from kooparm.arm import TwoLinkArm
+from kooparm.arm import TwoLinkArm, nearest_turn
 from kooparm.koopman import STATE_SIZE, TORQUE_SIZE, KoopmanModel
 from kooparm.path import CirclePath, Reference
 
@@ -53,6 +53,7 @@ class KoopmanMPC:
         self.last_torque = None
 
     def torque(self, state, reference: Reference) -> np.ndarray:
+        state = np.concatenate([nearest_turn(state[:2], reference.q), state[2:]])
         # Begin from the previous plan, moved forward by one step.
         guess = np.vstack([self.plan[1:], self.plan[-1:]])
         states, effect = self._predict(state, guess)

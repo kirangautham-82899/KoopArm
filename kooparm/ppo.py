@@ -16,7 +16,7 @@ from gymnasium import spaces
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import VecEnv
 
-from kooparm.arm import ArmParams, TwoLinkArm
+from kooparm.arm import ArmParams, TwoLinkArm, nearest_turn
 from kooparm.path import CirclePath, Reference
 from kooparm.push import NORMAL, STRONG
 
@@ -74,7 +74,7 @@ def observe(states, q, dq, future_q) -> np.ndarray:
     states (n, 4), path angles q and speeds dq now (n, 2), and path angles later:
     a list of (n, 2), one for each entry of PREVIEW.
     """
-    angles, speeds = states[:, :2], states[:, 2:]
+    angles, speeds = nearest_turn(states[:, :2], q), states[:, 2:]
     parts = [
         angles - [-1.5, 1.8],  # roughly the middle of the circle
         speeds / 3,

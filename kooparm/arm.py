@@ -42,6 +42,16 @@ def tip_jacobian(params: ArmParams, q) -> np.ndarray:
     return np.array([[-l1 * s1 - l2 * s12, -l2 * s12], [l1 * c1 + l2 * c12, l2 * c12]])
 
 
+def nearest_turn(q, target) -> np.ndarray:
+    """The same pose as q, written with the angles closest to the target.
+
+    After a violent push the arm can spin a full turn. It is then in the same place, but its
+    angles differ by 2 pi. Without this, a controller would unwind the turn instead of
+    taking the short way back.
+    """
+    return target + (q - target + np.pi) % (2 * np.pi) - np.pi
+
+
 class TwoLinkArm:
     """Simulates the arm. Call `reset` once, then `step` repeatedly."""
 
